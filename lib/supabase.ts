@@ -13,4 +13,8 @@ if (!url || !anonKey) {
 // and in the browser by /admin, where a signed-in Supabase Auth session lets
 // it write too. Safe to expose the anon key itself — RLS policies in
 // supabase/schema.sql are what actually gate reads/writes, not this key.
-export const supabase = createClient(url, anonKey);
+// Tables live in the `xymiku_site` schema of the shared thebooleanjulian
+// Supabase project (see supabase/schema.sql), not in `public`.
+export const supabase = createClient(url, anonKey, {
+  db: { schema: "xymiku_site" },
+});
