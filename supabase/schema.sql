@@ -1,5 +1,10 @@
 -- Xymiku.39 archive schema.
--- Run this in the Supabase project's SQL editor (Database -> SQL Editor -> New query).
+--
+-- Lives in its own `xymiku_site` schema inside the shared `thebooleanjulian`
+-- Supabase project (one project, one schema per app). Run this in that
+-- project's SQL editor (Database -> SQL Editor -> New query), then add
+-- `xymiku_site` to Project Settings -> Data API -> Exposed schemas.
+-- lib/supabase.ts and scripts/*.mjs set `db.schema` to match.
 --
 -- Photos themselves are NOT stored here or in Supabase Storage. Each event
 -- just points at the Google Drive folder its deliverables already live in
@@ -7,8 +12,12 @@
 -- Drive-reading, image-caching layer, and lib/data.ts calls its public API
 -- at build time to list/render an event's photos. This table only holds the
 -- metadata + curation choices LuxSync has no concept of.
+--
+-- Safe to re-run.
 
-create table if not exists events (
+create schema if not exists xymiku_site;
+
+create table if not exists xymiku_site.events (
   id text primary key,
   name text not null,
   event_date date not null,
@@ -44,7 +53,7 @@ create table if not exists events (
 -- character-index cover art) reference a single Drive file id directly —
 -- these can point at any public Drive image, not just ones inside an
 -- `events` row's folder.
-create table if not exists curated_images (
+create table if not exists xymiku_site.curated_images (
   id text primary key,
   drive_file_id text not null,
   category text not null check (category in ('cosplay', 'event', 'portrait', 'conceptual')),
@@ -58,9 +67,9 @@ create table if not exists curated_images (
   created_at timestamptz not null default now()
 );
 
-create index if not exists curated_images_character_idx on curated_images(character);
+create index if not exists curated_images_character_idx on xymiku_site.curated_images(character);
 
-create table if not exists characters (
+create table if not exists xymiku_site.characters (
   id text primary key,
   name text not null,
   designation text not null,
@@ -69,39 +78,41 @@ create table if not exists characters (
   created_at timestamptz not null default now()
 );
 
+-- Data API roles need explicit grants on a non-public schema. Row-level
+-- security below is what actually limits what each role can do.
+grant usage on schema xymiku_site to anon, authenticated, service_role;
+grant all on all tables in schema xymiku_site to anon, authenticated, service_role;
+alter default privileges in schema xymiku_site grant all on tables to anon, authenticated, service_role;
+
 -- This is a public photo archive: anyone can read. Writes come from either
 -- the service role (scripts/register-event.mjs, never shipped to the
 -- browser) or a signed-in Supabase Auth user whose email matches
 -- ADMIN_EMAIL below (the /admin dashboard) — never from the anon key alone.
-alter table events enable row level security;
-alter table curated_images enable row level security;
-alter table characters enable row level security;
+-- Auth users are shared by every app in the project, so this email check
+-- is what keeps other apps' accounts out.
+alter table xymiku_site.events enable row level security;
+alter table xymiku_site.curated_images enable row level security;
+alter table xymiku_site.characters enable row level security;
 
-create policy "public read events" on events for select using (true);
-create policy "public read curated_images" on curated_images for select using (true);
-create policy "public read characters" on characters for select using (true);
+drop policy if exists "public read events" on xymiku_site.events;
+drop policy if exists "public read curated_images" on xymiku_site.curated_images;
+drop policy if exists "public read characters" on xymiku_site.characters;
+create policy "public read events" on xymiku_site.events for select using (true);
+create policy "public read curated_images" on xymiku_site.curated_images for select using (true);
+create policy "public read characters" on xymiku_site.characters for select using (true);
 
 -- Replace with the email of the one account that should be able to use
--- /admin. Create that user in Supabase Auth -> Users -> Add user (do NOT
--- enable public sign-ups) — see README for the full setup.
-create policy "admin write events" on events for all
+-- /admin. Create that user in Supabase Auth -> Users -> Add user if it
+-- doesn't exist yet (keep public sign-ups disabled for the whole project).
+drop policy if exists "admin write events" on xymiku_site.events;
+drop policy if exists "admin write curated_images" on xymiku_site.curated_images;
+drop policy if exists "admin write characters" on xymiku_site.characters;
+create policy "admin write events" on xymiku_site.events for all
   using (auth.jwt() ->> 'email' = 'ADMIN_EMAIL')
   with check (auth.jwt() ->> 'email' = 'ADMIN_EMAIL');
-create policy "admin write curated_images" on curated_images for all
+create policy "admin write curated_images" on xymiku_site.curated_images for all
   using (auth.jwt() ->> 'email' = 'ADMIN_EMAIL')
   with check (auth.jwt() ->> 'email' = 'ADMIN_EMAIL');
-create policy "admin write characters" on characters for all
+create policy "admin write characters" on xymiku_site.characters for all
   using (auth.jwt() ->> 'email' = 'ADMIN_EMAIL')
   with check (auth.jwt() ->> 'email' = 'ADMIN_EMAIL');
-
--- Migration: events.external_url was added to the `create table` above after
--- some projects' `events` table already existed, so `create table if not
--- exists` silently skipped it on those. Re-run this statement (Database ->
--- SQL Editor) if `next build` fails with "column events.external_url does
--- not exist" — safe to run even if the column is already there.
-alter table events add column if not exists external_url text;
-alter table events add column if not exists cover_position text not null default 'center';
-alter table events drop constraint if exists events_cover_position_check;
-alter table events add constraint events_cover_position_check check (cover_position in ('top', 'center', 'bottom'));
-alter table events add column if not exists image_count_override int;
-alter table events add column if not exists image_count int;
