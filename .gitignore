@@ -43,3 +43,5 @@ supabase/.temp/
 *.tsbuildinfo
 next-env.d.ts
 .wrangler/
+# Google Drive / Windows folder metadata, never commit
+desktop.ini
