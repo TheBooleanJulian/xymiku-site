@@ -1,6 +1,6 @@
 import { supabase } from "./supabase";
 import { listDriveFolder, driveThumbUrl, driveFullUrl, driveGalleryUrl } from "./luxsync";
-import type { UplinkEvent, UplinkImage, CharacterCategory } from "./types";
+import type { UplinkEvent, UplinkImage, CharacterCategory, FanartPiece } from "./types";
 
 type EventRow = {
   id: string;
@@ -31,6 +31,20 @@ type CharacterRow = {
   designation: string;
   href: string;
   cover_drive_file_id: string | null;
+};
+
+type FanartRow = {
+  id: string;
+  title: string;
+  artist: string;
+  artist_url: string | null;
+  image_drive_file_id: string | null;
+  image_url: string | null;
+  image_alt: string | null;
+  kind: FanartPiece["kind"];
+  year: number | null;
+  note: string | null;
+  cover_position: FanartPiece["objectPosition"] | null;
 };
 
 function formatDate(isoDate: string): string {
@@ -142,6 +156,44 @@ export async function getFeaturedCosplay(limit = 6): Promise<UplinkImage[]> {
     .limit(limit);
   if (error) throw error;
   return ((data ?? []) as CuratedImageRow[]).map(mapCuratedRow);
+}
+
+function mapFanartRow(row: FanartRow): FanartPiece {
+  const imageSrc = row.image_drive_file_id
+    ? driveFullUrl(row.image_drive_file_id)
+    : (row.image_url ?? "");
+  return {
+    id: row.id,
+    title: row.title,
+    artist: row.artist,
+    artistUrl: row.artist_url ?? undefined,
+    imageSrc,
+    imageAlt:
+      row.image_alt ||
+      `${row.title} — ${row.kind === "commission" ? "commissioned" : "fan"} art by ${row.artist}`,
+    kind: row.kind,
+    year: row.year ?? undefined,
+    note: row.note ?? undefined,
+    objectPosition: row.cover_position ?? undefined,
+  };
+}
+
+// Fanart / commissioned pieces live in their own table (supabase/schema.sql).
+// Return [] instead of throwing when the table hasn't been created yet, so a
+// not-yet-applied schema never breaks the static build or the rest of the page.
+export async function getFanart(): Promise<FanartPiece[]> {
+  const { data, error } = await supabase
+    .from("fanart")
+    .select(
+      "id,title,artist,artist_url,image_drive_file_id,image_url,image_alt,kind,year,note,cover_position",
+    )
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: false });
+  if (error) {
+    console.warn(`[fanart] fanart table unavailable, rendering empty wall: ${error.message}`);
+    return [];
+  }
+  return ((data ?? []) as FanartRow[]).map(mapFanartRow);
 }
 
 export async function getCharacterIndex(): Promise<CharacterCategory[]> {

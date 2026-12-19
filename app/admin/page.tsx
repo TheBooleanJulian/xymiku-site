@@ -56,7 +56,7 @@ export default function AdminPage() {
             autoComplete="username"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full border border-cyan/30 bg-black px-3 py-2 font-technical text-sm text-ink focus:border-cyan focus:outline-none"
+            className="mt-1 w-full border border-cyan/30 bg-black px-3 py-2 font-technical text-sm text-ink focus:border-cyan"
           />
 
           <label className="mt-4 block font-technical text-[10px] tracking-[0.15em] text-mute">
@@ -68,7 +68,7 @@ export default function AdminPage() {
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full border border-cyan/30 bg-black px-3 py-2 font-technical text-sm text-ink focus:border-cyan focus:outline-none"
+            className="mt-1 w-full border border-cyan/30 bg-black px-3 py-2 font-technical text-sm text-ink focus:border-cyan"
           />
 
           {error && (

@@ -26,7 +26,10 @@ const CTA_CLIP_PATH = "polygon(0 0, 100% 0, 100% 70%, calc(100% - 14px) 100%, 0 
 
 function CaptureModulePanel() {
   return (
-    <div className="hud-corners hidden h-full flex-col gap-6 border-r border-cyan/15 bg-black/85 px-4 py-6 backdrop-blur-sm lg:flex">
+    <div
+      aria-hidden="true"
+      className="hud-corners hidden h-full flex-col gap-6 border-r border-cyan/15 bg-black/85 px-4 py-6 backdrop-blur-sm lg:flex"
+    >
       <p className="font-technical text-[10px] tracking-[0.3em] text-cyan">
         ◆ CAPTURE MODULE 01
       </p>
@@ -81,7 +84,10 @@ function CaptureModulePanel() {
 
 function SignalPanel() {
   return (
-    <div className="hud-corners hidden h-full flex-col gap-6 border-l border-cyan/15 bg-black/85 px-4 py-6 backdrop-blur-sm lg:flex">
+    <div
+      aria-hidden="true"
+      className="hud-corners hidden h-full flex-col gap-6 border-l border-cyan/15 bg-black/85 px-4 py-6 backdrop-blur-sm lg:flex"
+    >
       <div className="flex items-center justify-between">
         <p className="font-technical text-[10px] tracking-[0.3em] text-cyan">
           ◆ UPLINK SIGNAL
@@ -160,6 +166,7 @@ function BootSequence({ onDone }: { onDone: () => void }) {
       initial={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.4 }}
+      aria-hidden="true"
       className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-black"
     >
       <p className="font-technical text-xs tracking-[0.3em] text-cyan">

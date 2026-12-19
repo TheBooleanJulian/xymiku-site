@@ -1,6 +1,8 @@
+import { CONTACT_EMAIL, INSTAGRAM_URL } from "@/lib/site";
+
 const SOCIALS = [
-  { label: "INSTAGRAM", href: "https://www.instagram.com/xymiku.39/" },
-  { label: "EMAIL", href: "mailto:xymiku.39@xymiku39.com" },
+  { label: "INSTAGRAM", href: INSTAGRAM_URL, external: true },
+  { label: "EMAIL", href: `mailto:${CONTACT_EMAIL}`, external: false },
 ];
 
 export function Footer() {
@@ -29,9 +31,12 @@ export function Footer() {
             <a
               key={s.label}
               href={s.href}
+              target={s.external ? "_blank" : undefined}
+              rel={s.external ? "noopener noreferrer" : undefined}
               className="border border-cyan/20 px-4 py-2 font-technical text-[10px] tracking-[0.15em] text-mute transition-colors hover:border-cyan hover:text-cyan"
             >
               {s.label}
+              {s.external && <span className="sr-only"> (opens in a new tab)</span>}
             </a>
           ))}
         </div>
@@ -44,18 +49,19 @@ export function Footer() {
               <a
                 href="https://thebooleanjulian.dev"
                 target="_blank"
-                rel="noopener"
+                rel="noopener noreferrer"
                 className="text-cyan"
               >
                 THEBOOLEANJULIAN
+                <span className="sr-only"> (opens in a new tab)</span>
               </a>
             </span>
           </div>
           <a
             href="/admin"
-            className="tracking-[0.15em] text-mute/60 transition-colors hover:text-cyan"
+            className="tracking-[0.15em] text-mute transition-colors hover:text-cyan"
           >
-            [{"⚙"} ADMIN]
+            [ADMIN]
           </a>
         </div>
       </div>

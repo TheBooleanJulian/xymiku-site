@@ -29,7 +29,8 @@ export function GalleryBrowser({ events }: { events: UplinkEvent[] }) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search event"
-          className="w-full border border-cyan/30 bg-black px-4 py-4 font-technical text-sm text-ink placeholder:text-mute focus:border-cyan focus:outline-none"
+          aria-label="Search events"
+          className="w-full border border-cyan/30 bg-black px-4 py-4 font-technical text-sm text-ink placeholder:text-mute focus:border-cyan"
         />
       </div>
 
@@ -43,7 +44,7 @@ export function GalleryBrowser({ events }: { events: UplinkEvent[] }) {
             key={event.id}
             href={event.galleryUrl}
             target={event.galleryUrl.startsWith("http") ? "_blank" : undefined}
-            rel={event.galleryUrl.startsWith("http") ? "noopener" : undefined}
+            rel={event.galleryUrl.startsWith("http") ? "noopener noreferrer" : undefined}
             className="group border border-cyan/15 bg-deep/40 transition-colors hover:border-cyan/50"
           >
             <UplinkPlaceholder
@@ -60,7 +61,12 @@ export function GalleryBrowser({ events }: { events: UplinkEvent[] }) {
               className="aspect-[4/3]"
             />
             <div className="p-4">
-              <p className="font-display text-base font-bold text-ink">{event.name}</p>
+              <p className="font-display text-base font-bold text-ink">
+                {event.name}
+                {event.galleryUrl.startsWith("http") && (
+                  <span className="sr-only"> (opens in a new tab)</span>
+                )}
+              </p>
               <p className="mt-1 font-technical text-xs text-mute">{event.date}</p>
               {event.imageCount > 0 && (
                 <p className="mt-1 font-technical text-xs text-mute">

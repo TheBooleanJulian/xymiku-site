@@ -29,7 +29,7 @@ const BLANK: EventRow = {
 };
 
 const input =
-  "w-full border border-cyan/30 bg-black px-2 py-1.5 font-technical text-xs text-ink focus:border-cyan focus:outline-none";
+  "w-full border border-cyan/30 bg-black px-2 py-1.5 font-technical text-xs text-ink focus:border-cyan";
 
 // Shows what the cover crop actually looks like — the dropdown alone is
 // just words, this renders the real photo with that object-position applied.

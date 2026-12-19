@@ -5,8 +5,9 @@ import { supabase } from "@/lib/supabase";
 import { EventsPanel } from "./EventsPanel";
 import { CuratedImagesPanel } from "./CuratedImagesPanel";
 import { CharactersPanel } from "./CharactersPanel";
+import { FanartPanel } from "./FanartPanel";
 
-const TABS = ["EVENTS", "CURATED IMAGES", "CHARACTERS"] as const;
+const TABS = ["EVENTS", "CURATED IMAGES", "CHARACTERS", "FANART"] as const;
 type Tab = (typeof TABS)[number];
 
 export function AdminDashboard({ userEmail }: { userEmail: string }) {
@@ -55,6 +56,7 @@ export function AdminDashboard({ userEmail }: { userEmail: string }) {
           {tab === "EVENTS" && <EventsPanel />}
           {tab === "CURATED IMAGES" && <CuratedImagesPanel />}
           {tab === "CHARACTERS" && <CharactersPanel />}
+          {tab === "FANART" && <FanartPanel />}
         </div>
       </div>
     </main>

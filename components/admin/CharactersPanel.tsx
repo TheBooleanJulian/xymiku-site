@@ -20,7 +20,7 @@ const BLANK: CharacterRow = {
 };
 
 const input =
-  "w-full border border-cyan/30 bg-black px-2 py-1.5 font-technical text-xs text-ink focus:border-cyan focus:outline-none";
+  "w-full border border-cyan/30 bg-black px-2 py-1.5 font-technical text-xs text-ink focus:border-cyan";
 
 export function CharactersPanel() {
   const [rows, setRows] = useState<CharacterRow[]>([]);

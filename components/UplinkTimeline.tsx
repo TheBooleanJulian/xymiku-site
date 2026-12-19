@@ -21,13 +21,18 @@ export function UplinkTimeline({ images: timelineImages }: { images: UplinkImage
         <p className="mt-2 max-w-md font-technical text-sm text-mute">
           A chronological record — 2021 through 2026.
         </p>
-        <p className="mt-1 font-technical text-[10px] tracking-[0.2em] text-cyan/50">
-          UPLINK SPAN // 2021 {"→"} 2026
+        <p className="mt-1 font-technical text-[10px] tracking-[0.2em] text-cyan/80">
+          UPLINK SPAN {"//"} 2021 {"→"} 2026
         </p>
       </div>
 
       {timelineImages.length > 0 ? (
-        <div className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:px-6 lg:gap-6">
+        <div
+          role="region"
+          aria-label="Uplink timeline: selected shots by year"
+          tabIndex={0}
+          className="mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 sm:px-6 lg:gap-6"
+        >
           {timelineImages.map((image) => (
             <div
               key={image.id}
