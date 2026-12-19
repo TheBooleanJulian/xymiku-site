@@ -1,7 +1,8 @@
 // Shared site constants, used by metadata, JSON-LD, robots/sitemap and links.
-// NEXT_PUBLIC_SITE_URL lets the preview Worker or a local build override the
-// canonical origin; it defaults to the intended production domain.
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://xymiku39.com").replace(/\/$/, "");
+// NEXT_PUBLIC_SITE_URL lets the Workers Builds env or a local build override
+// the canonical origin. It defaults to the live custom subdomain; set
+// NEXT_PUBLIC_SITE_URL=https://xymiku39.com when the apex cuts over from Notion.
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://xymiku-site.xymiku39.com").replace(/\/$/, "");
 export const SITE_NAME = "XYMIKU.39 // VISUAL UPLINK";
 export const SITE_TITLE = "XYMIKU.39 // Visual Uplink";
 export const SITE_DESCRIPTION =

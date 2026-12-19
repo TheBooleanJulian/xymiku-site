@@ -208,8 +208,10 @@ Rough order, subject to change:
       timeline, character index and featured grids leave their WIP state.
 - [ ] **Instagram source** — configure the Meta Graph API token or replace the
       dead RSS.app feed.
-- [ ] **Custom domain** — route `xymiku39.com` to the Worker at go-live (it
-      redirects to Notion until then), then update this repo's GitHub homepage.
+- [~] **Custom domain** — live at `https://xymiku-site.xymiku39.com` via the
+      Worker custom domain in `wrangler.jsonc`. Apex `xymiku39.com` still
+      redirects to Notion until go-live; when it cuts over, set
+      `NEXT_PUBLIC_SITE_URL=https://xymiku39.com` in Workers Builds.
 - [ ] **Mobile QA** — verify the HUD layout, waveforms, and horizontal
       timeline scroll on physical devices.
 - [ ] **Analytics** (optional) — basic visit/engagement tracking once the
@@ -242,6 +244,8 @@ changes are recorded below; dates reflect the corresponding commit.
     Framer Motion 13.5.1, Tailwind 4.3.5, `npm audit fix` (0 vulnerabilities).
   - README refreshed to match the Supabase + LuxSync data pipeline and current
     roadmap state.
+  - Attached the `xymiku-site.xymiku39.com` Worker custom domain and made it
+    the default canonical origin (`NEXT_PUBLIC_SITE_URL`).
 
 - HUD side panels added to the hero, evolving the cockpit aesthetic
   (capture-module dials, archive signal waveform, live parameter readouts).
