@@ -31,7 +31,8 @@ export function PhotoDelivery({ events: recentEvents }: { events: UplinkEvent[] 
             type="search"
             name="q"
             placeholder="Search event"
-            className="flex-1 border border-cyan/30 bg-black px-4 py-4 font-technical text-sm text-ink placeholder:text-mute focus:border-cyan focus:outline-none"
+            aria-label="Search events"
+            className="flex-1 border border-cyan/30 bg-black px-4 py-4 font-technical text-sm text-ink placeholder:text-mute focus:border-cyan"
           />
           <button
             type="submit"
@@ -47,7 +48,7 @@ export function PhotoDelivery({ events: recentEvents }: { events: UplinkEvent[] 
               key={event.id}
               href={event.galleryUrl}
               target="_blank"
-              rel="noopener"
+              rel="noopener noreferrer"
               className="group border border-cyan/15 bg-deep/40 transition-colors hover:border-cyan/50"
             >
               <UplinkPlaceholder
@@ -66,6 +67,7 @@ export function PhotoDelivery({ events: recentEvents }: { events: UplinkEvent[] 
               <div className="p-4">
                 <p className="font-display text-base font-bold text-ink">
                   {event.name}
+                  <span className="sr-only"> (opens in a new tab)</span>
                 </p>
                 <p className="mt-1 font-technical text-xs text-mute">
                   {event.date}

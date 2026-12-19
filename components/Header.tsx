@@ -1,11 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 
 const NAV_ITEMS = [
   { label: "HOME", href: "/" },
   { label: "INSTAGRAM", href: "/#instagram" },
+  { label: "FANART", href: "/#fanart" },
   { label: "FULL ARCHIVE", href: "/gallery" },
   { label: "XYMIKU COS ARCHIVE", href: "/#uplink" },
   {
@@ -15,31 +18,56 @@ const NAV_ITEMS = [
   },
 ];
 
+const NAV_LINK_CLASS =
+  "font-technical text-[11px] tracking-[0.15em] text-mute transition-colors hover:text-cyan";
+
 export function Header() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-cyan/15 bg-black/70 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-        <a
+        <Link
           href="/"
           className="font-display text-sm font-bold tracking-[0.3em] text-ink"
         >
           XYMIKU<span className="text-cyan">39</span>
-        </a>
+        </Link>
 
-        <nav className="hidden items-center gap-8 md:ml-auto md:flex">
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.label}
-              href={item.href}
-              target={item.external ? "_blank" : undefined}
-              rel={item.external ? "noopener" : undefined}
-              className="font-technical text-[11px] tracking-[0.15em] text-mute transition-colors hover:text-cyan"
-            >
-              {item.label}
-            </a>
-          ))}
+        <nav className="hidden items-center gap-5 md:ml-auto md:flex lg:gap-8">
+          {NAV_ITEMS.map((item) =>
+            item.external ? (
+              <a
+                key={item.label}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={NAV_LINK_CLASS}
+              >
+                {item.label}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            ) : (
+              <Link
+                key={item.label}
+                href={item.href}
+                aria-current={pathname === item.href ? "page" : undefined}
+                className={NAV_LINK_CLASS}
+              >
+                {item.label}
+              </Link>
+            ),
+          )}
         </nav>
 
         <button
@@ -77,15 +105,27 @@ export function Header() {
             <ul className="flex flex-col gap-1 px-4 py-3">
               {NAV_ITEMS.map((item) => (
                 <li key={item.label}>
-                  <a
-                    href={item.href}
-                    target={item.external ? "_blank" : undefined}
-                    rel={item.external ? "noopener" : undefined}
-                    onClick={() => setOpen(false)}
-                    className="block py-2 font-technical text-xs tracking-[0.15em] text-mute hover:text-cyan"
-                  >
-                    {item.label}
-                  </a>
+                  {item.external ? (
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setOpen(false)}
+                      className="block py-2 font-technical text-xs tracking-[0.15em] text-mute hover:text-cyan"
+                    >
+                      {item.label}
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      aria-current={pathname === item.href ? "page" : undefined}
+                      onClick={() => setOpen(false)}
+                      className="block py-2 font-technical text-xs tracking-[0.15em] text-mute hover:text-cyan"
+                    >
+                      {item.label}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>

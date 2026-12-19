@@ -6,7 +6,7 @@ export function WorkInProgress({ label = "SIGNAL PENDING" }: { label?: string })
         WORK IN PROGRESS
       </p>
       <p className="font-technical text-[10px] tracking-[0.2em] text-mute">
-        {label} // CHECK BACK SOON
+        {label} {"//"} CHECK BACK SOON
       </p>
     </div>
   );

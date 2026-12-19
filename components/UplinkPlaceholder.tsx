@@ -55,6 +55,7 @@ export function UplinkPlaceholder({
       aria-label={showMeta ? image.alt : undefined}
     >
       {hasRealImage ? (
+        /* eslint-disable-next-line @next/next/no-img-element */
         <img
           src={image.src}
           alt={image.alt}

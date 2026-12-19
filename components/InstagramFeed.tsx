@@ -2,8 +2,9 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import type { InstagramPost } from "@/lib/instagram";
+import { INSTAGRAM_URL } from "@/lib/site";
 
-const PROFILE_URL = "https://www.instagram.com/xymiku.39/";
+const PROFILE_URL = INSTAGRAM_URL;
 
 function PostCard({ post }: { post: InstagramPost }) {
   return (
@@ -14,6 +15,7 @@ function PostCard({ post }: { post: InstagramPost }) {
       className="group relative flex w-[240px] shrink-0 flex-col overflow-hidden border border-cyan/10 bg-deep sm:w-[300px] lg:w-[360px]"
     >
       <div className="relative aspect-square overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={post.image}
           alt={post.caption || "Instagram post"}
@@ -52,10 +54,11 @@ export function InstagramFeed({ posts }: { posts: InstagramPost[] }) {
           <a
             href={PROFILE_URL}
             target="_blank"
-            rel="noopener"
+            rel="noopener noreferrer"
             className="border border-cyan/20 px-4 py-2 font-technical text-[10px] tracking-[0.15em] text-mute transition-colors hover:border-cyan hover:text-cyan"
           >
             VIEW PROFILE
+            <span className="sr-only"> (opens in a new tab)</span>
           </a>
         </div>
 
