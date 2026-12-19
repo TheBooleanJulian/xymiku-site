@@ -78,6 +78,26 @@ create table if not exists xymiku_site.characters (
   created_at timestamptz not null default now()
 );
 
+-- Human-made fanart and commissioned pieces, credited and linked back to the
+-- artist. An image can come from a Drive file (LuxSync thumb/full, same as
+-- curated_images) or any public external URL; a Drive id wins if both are set.
+create table if not exists xymiku_site.fanart (
+  id text primary key,
+  title text not null,
+  artist text not null,
+  artist_url text,
+  image_drive_file_id text,
+  image_url text,
+  image_alt text,
+  kind text not null default 'fanart' check (kind in ('fanart', 'commission')),
+  year int,
+  note text,
+  cover_position text not null default 'center' check (cover_position in ('top', 'center', 'bottom')),
+  sort_order int not null default 0,
+  created_at timestamptz not null default now(),
+  check (image_drive_file_id is not null or image_url is not null)
+);
+
 -- Data API roles need explicit grants on a non-public schema. Row-level
 -- security below is what actually limits what each role can do.
 grant usage on schema xymiku_site to anon, authenticated, service_role;
@@ -93,13 +113,16 @@ alter default privileges in schema xymiku_site grant all on tables to anon, auth
 alter table xymiku_site.events enable row level security;
 alter table xymiku_site.curated_images enable row level security;
 alter table xymiku_site.characters enable row level security;
+alter table xymiku_site.fanart enable row level security;
 
 drop policy if exists "public read events" on xymiku_site.events;
 drop policy if exists "public read curated_images" on xymiku_site.curated_images;
 drop policy if exists "public read characters" on xymiku_site.characters;
+drop policy if exists "public read fanart" on xymiku_site.fanart;
 create policy "public read events" on xymiku_site.events for select using (true);
 create policy "public read curated_images" on xymiku_site.curated_images for select using (true);
 create policy "public read characters" on xymiku_site.characters for select using (true);
+create policy "public read fanart" on xymiku_site.fanart for select using (true);
 
 -- Replace with the email of the one account that should be able to use
 -- /admin. Create that user in Supabase Auth -> Users -> Add user if it
@@ -107,6 +130,7 @@ create policy "public read characters" on xymiku_site.characters for select usin
 drop policy if exists "admin write events" on xymiku_site.events;
 drop policy if exists "admin write curated_images" on xymiku_site.curated_images;
 drop policy if exists "admin write characters" on xymiku_site.characters;
+drop policy if exists "admin write fanart" on xymiku_site.fanart;
 create policy "admin write events" on xymiku_site.events for all
   using (auth.jwt() ->> 'email' = 'ADMIN_EMAIL')
   with check (auth.jwt() ->> 'email' = 'ADMIN_EMAIL');
@@ -114,5 +138,8 @@ create policy "admin write curated_images" on xymiku_site.curated_images for all
   using (auth.jwt() ->> 'email' = 'ADMIN_EMAIL')
   with check (auth.jwt() ->> 'email' = 'ADMIN_EMAIL');
 create policy "admin write characters" on xymiku_site.characters for all
+  using (auth.jwt() ->> 'email' = 'ADMIN_EMAIL')
+  with check (auth.jwt() ->> 'email' = 'ADMIN_EMAIL');
+create policy "admin write fanart" on xymiku_site.fanart for all
   using (auth.jwt() ->> 'email' = 'ADMIN_EMAIL')
   with check (auth.jwt() ->> 'email' = 'ADMIN_EMAIL');

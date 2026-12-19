@@ -31,6 +31,21 @@ export type CharacterCategory = {
   href: string;
 };
 
+export type FanartKind = "fanart" | "commission";
+
+export type FanartPiece = {
+  id: string;
+  title: string;
+  artist: string;
+  artistUrl?: string;
+  imageSrc: string;
+  imageAlt: string;
+  kind: FanartKind;
+  year?: number;
+  note?: string;
+  objectPosition?: "top" | "center" | "bottom";
+};
+
 export type DiagnosticStat = {
   label: string;
   value: string;

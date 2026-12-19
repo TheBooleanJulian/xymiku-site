@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 
 type Particle = {
@@ -11,33 +10,34 @@ type Particle = {
   signal: boolean;
 };
 
-function makeParticles(count: number): Particle[] {
-  return Array.from({ length: count }, () => ({
-    left: Math.random() * 100,
-    size: 1 + Math.random() * 2,
-    duration: 10 + Math.random() * 10,
-    delay: Math.random() * 12,
-    signal: Math.random() > 0.75,
-  }));
-}
+// Deterministic so the server-rendered markup matches the client's first
+// render (no Math.random / effect-driven state, no hydration mismatch).
+const PARTICLES: Particle[] = Array.from({ length: 50 }, (_, i) => {
+  const rand = (n: number) => {
+    const x = Math.sin((i + 1) * 12.9898 + n * 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  };
+  return {
+    left: rand(1) * 100,
+    size: 1 + rand(2) * 2,
+    duration: 10 + rand(3) * 10,
+    delay: rand(4) * 12,
+    signal: rand(5) > 0.75,
+  };
+});
 
 /** Slow rising cyan/signal motes drifting up the page, styled after MIKU-19's bg-particles field. */
 export function AmbientParticles() {
   const prefersReducedMotion = useReducedMotion();
-  const [particles, setParticles] = useState<Particle[] | null>(null);
 
-  useEffect(() => {
-    setParticles(makeParticles(50));
-  }, []);
-
-  if (prefersReducedMotion || !particles) return null;
+  if (prefersReducedMotion) return null;
 
   return (
     <div
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
-      {particles.map((p, i) => (
+      {PARTICLES.map((p, i) => (
         <span
           key={i}
           className="absolute rounded-full opacity-0"
