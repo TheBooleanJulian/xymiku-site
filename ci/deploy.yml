@@ -1,0 +1,53 @@
+name: Deploy to Cloudflare Workers
+
+# Deploy-on-push for the static export. Replaces the manual `wrangler deploy`
+# (Workers Builds is not connected on the xymiku39 account, so the scheduled
+# empty-commit refresh in refresh-instagram-feed.yml currently redeploys
+# nothing — with this workflow, those pushes deploy for real).
+#
+# One-time setup (Julian):
+#   Repo secret:  CLOUDFLARE_API_TOKEN  (Workers Scripts: Edit on the
+#                 xymiku39 account d330520210c29106bb9759d3a768d1c7)
+#   Repo secret:  INSTAGRAM_ACCESS_TOKEN (optional; feed falls back to RSS)
+#   Repo vars:    NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY,
+#                 NEXT_PUBLIC_LUXSYNC_URL, NEXT_PUBLIC_SITE_URL,
+#                 INSTAGRAM_BUSINESS_ACCOUNT_ID (optional)
+# SUPABASE_SERVICE_ROLE_KEY is deliberately absent: scripts only, never CI.
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-xymiku-site
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build static export
+        run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_LUXSYNC_URL: ${{ vars.NEXT_PUBLIC_LUXSYNC_URL }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_BUSINESS_ACCOUNT_ID: ${{ vars.INSTAGRAM_BUSINESS_ACCOUNT_ID }}
+      - name: Deploy with Wrangler
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: d330520210c29106bb9759d3a768d1c7
+          command: deploy
