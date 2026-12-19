@@ -11,22 +11,22 @@
     "backfill-image-counts": "node scripts/backfill-image-counts.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.116.0",
-    "framer-motion": "^13.3.0",
-    "next": "16.3.5",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
-    "serve": "^14.2.4"
+    "@supabase/supabase-js": "2.120.1",
+    "framer-motion": "13.5.1",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "serve": "14.2.8"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
+    "@tailwindcss/postcss": "4.3.5",
     "@types/node": "^20",
-    "@types/react": "^19",
+    "@types/react": "19.3.4",
     "@types/react-dom": "^19",
-    "dotenv": "^18.0.1",
+    "dotenv": "18.0.10",
     "eslint": "^9",
-    "eslint-config-next": "16.3.5",
-    "tailwindcss": "^4",
+    "eslint-config-next": "16.5.3",
+    "tailwindcss": "4.3.5",
     "typescript": "^5"
   }
 }
